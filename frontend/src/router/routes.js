@@ -8,8 +8,9 @@ const routes = [
       { path: 'register', component: () => import('@/pages/RegisterPage.vue') },
       {path: 'login', component: () => import('@/pages/LoginPage.vue') },
       {path: 'change-password', component: () => import('@/pages/ChangePasswordPage.vue') },
+      {path: '/dashboard',component: () => import('@/pages/DashboardPage.vue')},
     ],
-  },
+  }, 
 
   // Always leave this as last one,
   // but you can also remove it

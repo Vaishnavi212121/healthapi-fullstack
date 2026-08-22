@@ -89,10 +89,12 @@
 import { ref } from 'vue'
 import { useQuasar } from 'quasar'
 import { useAuthStore } from '@/stores/auth-store'
+import { useRouter } from 'vue-router'
 
 // Quasar instance
 const $q = useQuasar()
 const authStore = useAuthStore()
+const router = useRouter()
 
 // Form values
 const username = ref('')
@@ -109,7 +111,7 @@ async function loginUser () {
   loading.value = true
 
   try {
-
+    debugger //execution paused 
     const response = await fetch(
       'http://127.0.0.1:8000/auth/login',
       {
@@ -126,7 +128,7 @@ async function loginUser () {
       }
     )
 
-
+     debugger //pauses again after API response
     const data = await response.json()
 
 
@@ -141,15 +143,14 @@ async function loginUser () {
       data
     )
 
-
     // Check backend response
     if (!response.ok) {
-
       throw new Error(
         data.detail || 'Login failed'
       )
 
     }
+    //Store JWT authentication data 
     authStore.setAuthData(data)
 
     // JWT received
@@ -157,8 +158,10 @@ async function loginUser () {
     'JWT token received:',
     data.access_token
     )
-    authStore.setAuthData(data)
-    console.log('Auth store:', authStore)
+    console.log(
+    'Auth store:', 
+    authStore
+    )
 
     // Success notification
     $q.notify({
@@ -166,6 +169,9 @@ async function loginUser () {
       message: 'Login successful'
     })
 
+    debugger
+     // Redirect to Dashboard
+    router.push('/dashboard')
 
   } catch (error) {
 
