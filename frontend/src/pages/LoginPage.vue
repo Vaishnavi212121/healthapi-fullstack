@@ -100,18 +100,34 @@ const router = useRouter()
 const username = ref('')
 const password = ref('')
 
-
 // Loading state
 const loading = ref(false)
 
 
+// Decode JWT token
+function decodeJWT(token) {
+
+  const payload = token.split('.')[1]
+
+  return JSON.parse(
+    atob(
+      payload
+        .replace(/-/g, '+')
+        .replace(/_/g, '/')
+    )
+  )
+}
+
+
 // Login function
-async function loginUser () {
+async function loginUser() {
 
   loading.value = true
 
   try {
-    debugger //execution paused 
+
+    debugger // execution paused before API request
+
     const response = await fetch(
       'http://127.0.0.1:8000/auth/login',
       {
@@ -128,9 +144,9 @@ async function loginUser () {
       }
     )
 
-     debugger //pauses again after API response
-    const data = await response.json()
+    debugger // execution paused after API response
 
+    const data = await response.json()
 
     // Debug information
     console.log(
@@ -143,25 +159,55 @@ async function loginUser () {
       data
     )
 
+
     // Check backend response
     if (!response.ok) {
+
       throw new Error(
         data.detail || 'Login failed'
       )
 
     }
-    //Store JWT authentication data 
+
+
+    // Store JWT authentication data
     authStore.setAuthData(data)
+
+
+    // Decode JWT
+    const payload = decodeJWT(
+      data.access_token
+    )
+
+    console.log(
+      'JWT payload:',
+      payload
+    )
+
+
+    // Store username and role
+    authStore.setUserData(
+      payload.username,
+      payload.role
+    )
+
+    console.log(
+      'User role:',
+      authStore.role
+    )
+
 
     // JWT received
     console.log(
-    'JWT token received:',
-    data.access_token
+      'JWT token received:',
+      data.access_token
     )
+
     console.log(
-    'Auth store:', 
-    authStore
+      'Auth store:',
+      authStore
     )
+
 
     // Success notification
     $q.notify({
@@ -169,9 +215,12 @@ async function loginUser () {
       message: 'Login successful'
     })
 
-    debugger
-     // Redirect to Dashboard
+
+    debugger // execution paused before redirect
+
+    // Redirect to Dashboard
     router.push('/dashboard')
+
 
   } catch (error) {
 

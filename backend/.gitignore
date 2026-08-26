@@ -6,3 +6,12 @@ __pycache__/
 .vscode/
 .idea/
 healthapi.db
+# Database
+*.db
+
+# Node
+node_modules/
+dist/
+
+# Quasar
+.quasar/
